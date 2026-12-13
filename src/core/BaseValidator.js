@@ -80,7 +80,8 @@ class BaseValidator {
       if (
         this.value === null ||
         this.value === undefined ||
-        this.value === ''
+        (typeof this.value === 'string' && this.value.trim() === '') ||
+        (Array.isArray(this.value) && this.value.length === 0)
       ) {
         return new ValidationResult(false, [this._formatError(message)]);
       }

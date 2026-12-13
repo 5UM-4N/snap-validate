@@ -249,4 +249,19 @@ describe('BaseValidator coverage — issue #44', () => {
       expect(out).toEqual({ value: 'abc' });
     });
   });
+
+  describe('required() whitespace and empty arrays', () => {
+    test('rejects whitespace-only strings and empty arrays', () => {
+      for (const empty of ['   ', '\t\n', []]) {
+        const res = new BaseValidator(empty).required().validate();
+        expect(res.isValid).toBe(false);
+        expect(res.errors).toContain('This field is required');
+      }
+    });
+
+    test('keeps 0 and false as present', () => {
+      expect(new BaseValidator(0).required().validate().isValid).toBe(true);
+      expect(new BaseValidator(false).required().validate().isValid).toBe(true);
+    });
+  });
 });
