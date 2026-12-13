@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Email check is linear on long input** - the email pattern could split a long domain with many dots in many ways, so rejecting a 10,000-character address took up to ~100 ms on slow machines (inputs over 10,000 characters were already refused before the pattern ran). The pattern now only checks for one `@` with something on each side, and the dot rules are plain string checks, so the same input takes under 1 ms.
+- **Email addresses ending in a dot are rejected** - `a@example.com.` used to pass.
+
 ## [0.5.3] - 2026-12-13
 
 ### Security
