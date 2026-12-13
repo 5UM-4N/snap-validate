@@ -7,16 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-13
+
 ### Security
 
-- **`between()` could take seconds to reject long strings (ReDoS)** - the decimal-number check added in 0.5.2 could match a run of digits in many ways, so the time to reject a long non-number grew with the square of its length: about 0.2 seconds at 10,000 characters and 13 seconds at 100,000, blocking the event loop meanwhile. Only 0.5.2 is affected. The pattern is now unambiguous (linear time), and strings longer than 10,000 characters are rejected before any pattern runs, as with the other validators. If you use `between()` on user input, upgrade.
+- **`between()` could take seconds to reject long strings (ReDoS)** - the decimal-number check added in 0.5.2 could match a run of digits in many ways, so the time to reject a long non-number grew with the square of its length: about 0.2 seconds at 10,000 characters and 13 seconds at 100,000, blocking the event loop meanwhile. Only 0.5.2 is affected. The pattern is now unambiguous (linear time), and strings longer than 10,000 characters are rejected before any pattern runs, as with the other validators. If you use `between()` on user input, upgrade. ([#93](https://github.com/aniru-dh21/snap-validate/pull/93))
 
 ### Added
 
 - **`uuid` preset** - `validators.uuid(value)` accepts RFC 9562 UUIDs, versions 1 to 8, in either case. An empty value reports "UUID is required", and anything else that isn't a UUID reports "Invalid UUID format". ([#71](https://github.com/aniru-dh21/snap-validate/issues/71))
 - **French and Dutch postcodes** - `zipCode(value, 'fr')` accepts 5-digit French postcodes, and `zipCode(value, 'nl')` accepts Dutch postcodes such as `1012 AB`. ([#85](https://github.com/aniru-dh21/snap-validate/pull/85), [#88](https://github.com/aniru-dh21/snap-validate/pull/88))
-- **ReDoS stress tests** - every validator is run against long, deliberately awkward inputs, both just under and far over the 10,000-character limit, and must finish within 100 ms. Suggested by a reader on r/javascript.
+- **ReDoS stress tests** - every validator is run against long, deliberately awkward inputs, both just under and far over the 10,000-character limit, and must finish within 100 ms. Suggested by a reader on r/javascript. ([#93](https://github.com/aniru-dh21/snap-validate/pull/93))
 - **Test coverage** - `BaseValidator` is now at 97% line coverage. ([#48](https://github.com/aniru-dh21/snap-validate/pull/48))
+- **Shareable playground links** - the [playground](https://aniru-dh21.github.io/snap-validate/) keeps the chosen preset, its options and the value in the page address, and a "Copy link" button shares that exact check, which makes bug reports easier. Card numbers and passwords are never put in the link; for those presets it shares only the options. ([#94](https://github.com/aniru-dh21/snap-validate/pull/94))
+- **Contributor docs** - CONTRIBUTING.md and the pull request template now ask for a case in `tests/redos-stress.test.js` with every new validator or pattern. ([#89](https://github.com/aniru-dh21/snap-validate/pull/89))
 
 ### Changed
 
