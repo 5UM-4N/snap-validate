@@ -706,7 +706,11 @@ describe('Snap Validate Tests', () => {
     });
 
     test('should reject all-zero and leading-zero numbers', () => {
-      for (const bad of ['0000000000000', '0000 0000 0000 0000', '0123456789012344']) {
+      for (const bad of [
+        '0000000000000',
+        '0000 0000 0000 0000',
+        '0378282246310005'
+      ]) {
         const result = validators.creditCard(bad).validate();
         expect(result.isValid).toBe(false);
         expect(result.errors).toContain('Invalid credit card number');
