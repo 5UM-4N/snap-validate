@@ -704,6 +704,14 @@ describe('Snap Validate Tests', () => {
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain('Invalid credit card number');
     });
+
+    test('should reject all-zero and leading-zero numbers', () => {
+      for (const bad of ['0000000000000', '0000 0000 0000 0000', '0123456789012344']) {
+        const result = validators.creditCard(bad).validate();
+        expect(result.isValid).toBe(false);
+        expect(result.errors).toContain('Invalid credit card number');
+      }
+    });
   });
 
   describe('URL Validation', () => {
