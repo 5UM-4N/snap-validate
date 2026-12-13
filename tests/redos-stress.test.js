@@ -38,6 +38,27 @@ const cases = [
     () => validators.url('http://a' + 'a'.repeat(N) + ' x')
   ],
   ['phone us: long digits', () => validators.phone('1'.repeat(N))],
+  ['phone in: long digits', () => validators.phone('9'.repeat(N), 'in')],
+  [
+    'phone uk: long zeros then a digit',
+    () => validators.phone('0'.repeat(N) + '1', 'uk')
+  ],
+  [
+    'phone de: long zeros then a digit',
+    () => validators.phone('0'.repeat(N) + '1', 'de')
+  ],
+  [
+    'phone ca: long digits after the country prefix',
+    () => validators.phone('15' + '5'.repeat(N), 'ca')
+  ],
+  [
+    'phone au: long digits after the trunk prefix',
+    () => validators.phone('02' + '9'.repeat(N), 'au')
+  ],
+  [
+    'phone fr: long digits after the trunk prefix',
+    () => validators.phone('01' + '9'.repeat(N), 'fr')
+  ],
   [
     'phone international: long digits',
     () => validators.phone('+1' + '2'.repeat(N), 'international')

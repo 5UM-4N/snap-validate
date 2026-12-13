@@ -358,6 +358,282 @@ describe('Snap Validate Tests', () => {
         'Phone number is required'
       ]);
     });
+
+    describe('country formats', () => {
+      const valid = (value, country) =>
+        expect(validators.phone(value, country).validate().isValid).toBe(true);
+      const invalid = (value, country) =>
+        expect(validators.phone(value, country).validate().isValid).toBe(false);
+
+      test('should accept an Indian mobile at home, with a leading 0, and with +91', () => {
+        valid('98765 43210', 'in');
+        valid('098765 43210', 'in');
+        valid('+91 98765 43210', 'in');
+        valid('0091 98765 43210', 'in');
+      });
+
+      test('should accept an Indian landline with its trunk 0', () => {
+        valid('011 2345 6789', 'in');
+        valid('+91 11 2345 6789', 'in');
+      });
+
+      test('should refuse Indian service ranges and impossible numbers', () => {
+        invalid('12345', 'in');
+        invalid('1800 123 4567', 'in');
+        invalid('01800 123456', 'in');
+      });
+
+      test('should accept UK geographic, UK-wide and mobile numbers', () => {
+        valid('020 7946 0958', 'uk');
+        valid('+44 20 7946 0958', 'uk');
+        valid('0300 123 4567', 'uk');
+        valid('07123 456789', 'uk');
+        valid('07700 900123', 'uk');
+        valid('07624 123456', 'uk');
+      });
+
+      test('should refuse UK personal numbers, pagers and premium ranges', () => {
+        invalid('0701 234 5678', 'uk');
+        invalid('07612 345678', 'uk');
+        invalid('0800 123 4567', 'uk');
+        invalid('0901 234 5678', 'uk');
+      });
+
+      test('should accept the trunk 0 in brackets straight after the code', () => {
+        valid('+44 (0)20 7946 0958', 'uk');
+        valid('+91 (0)98765 43210', 'in');
+        valid('0049 (0)30 12345678', 'de');
+      });
+
+      test('should refuse a trunk 0 after the country code when it is not in brackets', () => {
+        invalid('+44 020 7946 0958', 'uk');
+        invalid('+91 098765 43210', 'in');
+      });
+
+      test('should refuse a "+" anywhere but at the front of the number', () => {
+        invalid('020+7946 0958', 'uk');
+        invalid('0+20 7946 0958', 'uk');
+        invalid('+44 20+7946 0958', 'uk');
+        invalid('98765+43210', 'in');
+        invalid('0151+23456789', 'de');
+      });
+
+      test('should accept the country code itself in brackets', () => {
+        valid('(+44) 20 7946 0958', 'uk');
+        valid('(+44) (0)20 7946 0958', 'uk');
+        valid('(+91) 98765 43210', 'in');
+        valid('(+49) 151 23456789', 'de');
+      });
+
+      test('should accept German mobile numbers of ten and eleven digits', () => {
+        valid('0151 23456789', 'de');
+        valid('0171 1234567', 'de');
+        valid('+49 151 23456789', 'de');
+        valid('+49 171 1234567', 'de');
+      });
+
+      test('should accept German geographic numbers of the lengths the plan allows', () => {
+        valid('030 12345678', 'de');
+        valid('030 123456', 'de');
+        valid('+49 30 12345678', 'de');
+      });
+
+      test('should refuse German personal, freephone and premium ranges', () => {
+        invalid('0700 123456', 'de');
+        invalid('0800 1234567', 'de');
+        invalid('0900 123456', 'de');
+      });
+
+      test('should accept French geographic and mobile numbers only', () => {
+        valid('01 23 45 67 89', 'fr');
+        valid('06 12 34 56 78', 'fr');
+        valid('+33 1 23 45 67 89', 'fr');
+        invalid('08 99 12 34 56', 'fr');
+        invalid('09 12 34 56 78', 'fr');
+        invalid('123456789', 'fr');
+      });
+
+      test('should accept Australian geographic and mobile numbers only', () => {
+        valid('02 1234 5678', 'au');
+        valid('0412 345 678', 'au');
+        valid('+61 2 1234 5678', 'au');
+        invalid('1800 123 456', 'au');
+        invalid('1300 123 456', 'au');
+      });
+
+      test('should accept Canadian numbers at home and with the country code', () => {
+        valid('555 123 4567', 'ca');
+        valid('1 555 123 4567', 'ca');
+        valid('+1 555 123 4567', 'ca');
+        valid('00 1 555 123 4567', 'ca');
+        invalid('+1 555 123 456', 'ca');
+      });
+
+      test('should accept separators but refuse letters in a country format', () => {
+        valid('(020) 7946-0958', 'uk');
+        valid('020.7946.0958', 'uk');
+        valid(' 020 7946 0958 ', 'uk');
+        invalid('020 7946 O958', 'uk');
+        invalid('020 7946 0958 x123', 'uk');
+      });
+
+      test('should keep dropping letters in the formats that existed before', () => {
+        valid('abc5551234567', 'us');
+      });
+
+      test('should accept a country format in any case', () => {
+        valid('98765 43210', 'IN');
+        valid('020 7946 0958', 'UK');
+      });
+
+      test('should refuse a number from another country', () => {
+        invalid('+39 06 1234 5678', 'in');
+        invalid('+33 1 23 45 67 89', 'in');
+      });
+
+      test('should report an unsupported country instead of guessing', () => {
+        expect(validators.phone('9876543210', 'it').validate().errors).toEqual([
+          'Unsupported phone format: it'
+        ]);
+      });
+
+      test('should report only "required" for an empty value with a country format', () => {
+        expect(validators.phone('', 'uk').validate().errors).toEqual([
+          'Phone number is required'
+        ]);
+      });
+
+      test('should keep the us, international and simple formats as they were', () => {
+        valid('1234567890', 'us');
+        valid('+447911123456', 'international');
+        valid('1234567890', 'simple');
+      });
+
+      // Five numbers that pass and five that fail for every country, so a rule
+      // change cannot stay green by only being right about one shape.
+      test.each([
+        [
+          'ca',
+          {
+            valid: [
+              '555 123 4567',
+              '1 555 123 4567',
+              '+1 555 123 4567',
+              '00 1 555 123 4567',
+              '(555) 123-4567'
+            ],
+            invalid: [
+              '+1 555 123 456',
+              '2 555 123 4567',
+              '011 1 555 123 4567',
+              '555 123 456O',
+              '+44 20 7946 0958'
+            ]
+          }
+        ],
+        [
+          'uk',
+          {
+            valid: [
+              '020 7946 0958',
+              '+44 20 7946 0958',
+              '0300 123 4567',
+              '07123 456789',
+              '07624 123456'
+            ],
+            invalid: [
+              '0701 234 5678',
+              '07612 345678',
+              '0800 123 4567',
+              '0901 234 5678',
+              '+44 020 7946 0958'
+            ]
+          }
+        ],
+        [
+          'de',
+          {
+            valid: [
+              '0151 23456789',
+              '0171 1234567',
+              '030 12345678',
+              '030 123456',
+              '+49 151 23456789'
+            ],
+            invalid: [
+              '0180 123456',
+              '0137 1234567',
+              '0151 1234',
+              '030 1234567890123',
+              '+49 0151 23456789'
+            ]
+          }
+        ],
+        [
+          'in',
+          {
+            valid: [
+              '98765 43210',
+              '098765 43210',
+              '+91 98765 43210',
+              '0091 98765 43210',
+              '011 2345 6789'
+            ],
+            invalid: [
+              '98765 4321',
+              '98765 432101',
+              '58765 43210',
+              '+91 098765 43210',
+              '1800 123 4567'
+            ]
+          }
+        ],
+        [
+          'fr',
+          {
+            valid: [
+              '01 23 45 67 89',
+              '06 12 34 56 78',
+              '+33 1 23 45 67 89',
+              '07 12 34 56 78',
+              '+33 (0)6 12 34 56 78'
+            ],
+            invalid: [
+              '01 23 45 67',
+              '01 23 45 67 890',
+              '+33 0 1 23 45 67 89',
+              '08 99 12 34 56',
+              '09 12 34 56 78'
+            ]
+          }
+        ],
+        [
+          'au',
+          {
+            valid: [
+              '02 1234 5678',
+              '0412 345 678',
+              '+61 2 1234 5678',
+              '+61 412 345 678',
+              '07 1234 5678'
+            ],
+            invalid: [
+              '0500 123 456',
+              '02 1234 56789',
+              '02 1234 567',
+              '0011 61 2 1234 5678',
+              '+61 0412 345 678'
+            ]
+          }
+        ]
+      ])(
+        'should accept five %s numbers and refuse five others',
+        (country, numbers) => {
+          numbers.valid.forEach((value) => valid(value, country));
+          numbers.invalid.forEach((value) => invalid(value, country));
+        }
+      );
+    });
   });
 
   describe('Credit Card Validation', () => {
