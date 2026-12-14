@@ -36,6 +36,10 @@ const creditCard = (value) => {
         return 'Credit card must be 13-19 digits';
       }
 
+      if (cleanValue.startsWith('0')) {
+        return 'Invalid credit card number';
+      }
+
       if (!luhnCheck(cleanValue)) {
         return 'Invalid credit card number';
       }
